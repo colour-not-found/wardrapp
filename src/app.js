@@ -90,6 +90,7 @@
   };
 
   let toastTimer = null;
+  let lastRenderedScreen = null;
   function showToast(msg) {
     state.toast = msg;
     render();
@@ -1535,7 +1536,15 @@
       case "profile": html = renderProfile(); break;
       default: html = renderDiscover();
     }
+    const isScreenChange = state.screen !== lastRenderedScreen;
+    const prevScroll = isScreenChange ? 0 : appBody.scrollTop;
+
     appBody.innerHTML = html;
+
+    const scr = appBody.querySelector(".screen");
+    if (scr && isScreenChange) scr.classList.add("animate-in");
+    appBody.scrollTop = prevScroll;
+    lastRenderedScreen = state.screen;
 
     const bgVideo = appBody.querySelector(".onb-bg-video");
     if (bgVideo) {
@@ -1620,36 +1629,46 @@
     const resetBtn = document.getElementById("resetSubmitBtn");
     if (resetBtn) resetBtn.onclick = () => { state.authTab = "login"; showToast(t("authResetToast")); };
 
-    // Setup 1: Preferences
+    // Setup 1: Preferences (toggle classes in-place for zero flicker or scroll jump)
     document.querySelectorAll("[data-toggle-style]").forEach(el => {
       el.onclick = () => {
         const id = el.dataset.toggleStyle;
         if (state.selectedStyles.has(id)) state.selectedStyles.delete(id); else state.selectedStyles.add(id);
-        render();
+        el.classList.toggle("active", state.selectedStyles.has(id));
       };
     });
     document.querySelectorAll("[data-toggle-priority]").forEach(el => {
       el.onclick = () => {
         const id = el.dataset.togglePriority;
         if (state.selectedPriorities.has(id)) state.selectedPriorities.delete(id); else state.selectedPriorities.add(id);
-        render();
+        el.classList.toggle("active", state.selectedPriorities.has(id));
       };
     });
     document.querySelectorAll("[data-toggle-store]").forEach(el => {
       el.onclick = () => {
         const st = el.dataset.toggleStore;
         if (state.selectedStores.has(st)) state.selectedStores.delete(st); else state.selectedStores.add(st);
-        render();
+        el.classList.toggle("active", state.selectedStores.has(st));
       };
     });
     document.querySelectorAll("[data-size-top]").forEach(el => {
-      el.onclick = () => { state.sizeTop = el.dataset.sizeTop; state.selectedSize = state.sizeTop; render(); };
+      el.onclick = () => {
+        state.sizeTop = el.dataset.sizeTop;
+        state.selectedSize = state.sizeTop;
+        document.querySelectorAll("[data-size-top]").forEach(b => b.classList.toggle("active", b === el));
+      };
     });
     document.querySelectorAll("[data-size-bottom]").forEach(el => {
-      el.onclick = () => { state.sizeBottom = el.dataset.sizeBottom; render(); };
+      el.onclick = () => {
+        state.sizeBottom = el.dataset.sizeBottom;
+        document.querySelectorAll("[data-size-bottom]").forEach(b => b.classList.toggle("active", b === el));
+      };
     });
     document.querySelectorAll("[data-budget]").forEach(el => {
-      el.onclick = () => { state.budget = el.dataset.budget; render(); };
+      el.onclick = () => {
+        state.budget = el.dataset.budget;
+        document.querySelectorAll("[data-budget]").forEach(b => b.classList.toggle("active", b === el));
+      };
     });
 
     // Setup 2: Palette (Face photo primary -> manual alt -> optional quiz)
