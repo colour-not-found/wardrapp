@@ -292,6 +292,8 @@ window.WardrappI18n = {
     chatQuick1: "Co na prezentację w biurze?",
     chatQuick2: "Czy szałwia pasuje?",
     chatQuick3: "Z czym śliwkowa marynarka?",
+    msgEmpty: "Brak rozmów w tej zakładce.",
+    msgShowAll: "Pokaż wszystkie",
 
     // Community
     commTitle: "Społeczność",
@@ -625,6 +627,8 @@ window.WardrappI18n = {
     chatQuick1: "Office presentation look?",
     chatQuick2: "Does sage suit me?",
     chatQuick3: "How to wear plum blazer?",
+    msgEmpty: "No conversations in this tab.",
+    msgShowAll: "Show all",
 
     // Community
     commTitle: "Community",

@@ -65,6 +65,7 @@
     proposedSwaps: {},
     swapSheetItemId: null,
     swapOfferProductId: "trench",
+    swapNoteDraft: "",
     swapListings: DATA.swapListings.map(s => ({ ...s })),
 
     // Messages Inbox & Threads (Users + Swap Proposals + Stylist)
@@ -91,11 +92,32 @@
 
   let toastTimer = null;
   let lastRenderedScreen = null;
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderOverlays() {
+    const overlayRoot = document.getElementById("overlayRoot");
+    if (!overlayRoot) return;
+    overlayRoot.innerHTML =
+      renderAskSheet() +
+      renderSwapSheet() +
+      renderAddClosetSheet() +
+      renderDemoDialog() +
+      (state.toast ? `<div class="toast" role="status" aria-live="polite">${esc(state.toast)}</div>` : "");
+    bindOverlayEvents();
+  }
+
   function showToast(msg) {
     state.toast = msg;
-    render();
+    renderOverlays();
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { state.toast = null; render(); }, 2600);
+    toastTimer = setTimeout(() => { state.toast = null; renderOverlays(); }, 2600);
   }
 
   function t(key) {
@@ -490,6 +512,7 @@
   }
 
   function renderNotifications() {
+    const unreadCount = state.notifications.filter(n => n.unread).length;
     return `
       <div class="screen">
         <div class="top-bar">
@@ -500,7 +523,7 @@
           <button class="m3-chip compact" data-back="discover">← ${t("back")}</button>
         </div>
 
-        <button class="m3-chip active" style="margin-bottom:12px" id="markAllReadBtn">${t("notifMarkAll")}</button>
+        <button class="m3-chip ${unreadCount > 0 ? "active" : ""}" style="margin-bottom:12px${unreadCount === 0 ? ";opacity:0.55;cursor:default" : ""}" id="markAllReadBtn" ${unreadCount === 0 ? "disabled" : ""}>${t("notifMarkAll")}</button>
 
         ${state.notifications.map(n => `
           <div class="notif-item ${n.unread ? "unread" : ""}" data-open-notif="${n.id}">
@@ -518,9 +541,9 @@
     `;
   }
 
-  function renderDiscover() {
+  function getDiscoverFiltered() {
     const q = state.searchQuery.trim().toLowerCase();
-    const filtered = DATA.products.filter(p => {
+    return DATA.products.filter(p => {
       if (state.discoverFilter === "color" && p.colorMatch < 93) return false;
       if (state.discoverFilter === "fairtrade" && !p.fairtrade) return false;
       if (state.discoverFilter === "secondhand" && !p.secondhand) return false;
@@ -531,12 +554,47 @@
       }
       return true;
     });
+  }
 
+  function renderDiscoverResults(filtered) {
+    if (filtered.length === 0) {
+      return `
+        <div class="detail-card" style="text-align:center">
+          <p class="detail-card-copy" style="margin-bottom:10px">${t("emptyFilter")}</p>
+          <button class="m3-chip active" id="clearDiscoverFilters">${t("clearFilters")}</button>
+        </div>
+      `;
+    }
+    return `
+      <div class="product-grid">
+        ${filtered.map(p => `
+          <article class="product-card" data-product="${p.id}">
+            <div class="product-media">
+              <img src="${p.image}" alt="${loc(p.name)}" />
+              <span class="badge-float-tl"><span class="badge-dot" style="background:${p.swatch}"></span>${p.colorMatch}%</span>
+              <span class="badge-float-tr">-${p.discount}%</span>
+              ${p.secondhand ? `<span class="badge-float-bl">${t("secondhandTag")}</span>` : (p.fairtrade ? `<span class="badge-float-bl">${t("fairtradeTag")}</span>` : "")}
+            </div>
+            <div class="product-brand">${p.brand} · ${p.store}</div>
+            <div class="product-name">${loc(p.name)}</div>
+            <div class="product-price-row">
+              <span class="price-now">${p.price} zł</span>
+              <span class="price-old">${p.oldPrice} zł</span>
+            </div>
+          </article>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  function renderDiscover() {
+    const filtered = getDiscoverFiltered();
     const pal = getActivePalette();
     const unreadNotifs = state.notifications.filter(n => n.unread).length;
     const unreadMsgs = state.threads.filter(th => th.unread).length;
     const subText = state.isGuest ? t("greetingSubGuest") : `${t("greetingSub")} ${loc(pal.name)}`;
-    const titleText = state.isGuest ? t("greetingTitleGuest") : `${t("greetingTitle")} ${state.userName}`;
+    const safeName = esc(state.userName);
+    const titleText = state.isGuest ? t("greetingTitleGuest") : `${t("greetingTitle")} ${safeName}`;
 
     return `
       <div class="screen">
@@ -546,23 +604,23 @@
             <div class="top-bar-title">${titleText}</div>
           </div>
           <div class="top-bar-actions">
-            <button class="icon-btn" style="position:relative" data-nav="messages" title="${t("msgTitle")}">
+            <button class="icon-btn" style="position:relative" data-nav="messages" title="${t("msgTitle")}" aria-label="${t("msgTitle")}">
               ${icon("chat")}
               ${unreadMsgs > 0 ? `<span class="notif-dot"></span>` : ""}
             </button>
-            <button class="icon-btn" style="position:relative" data-nav="notifications" title="${t("notifTitle")}">
+            <button class="icon-btn" style="position:relative" data-nav="notifications" title="${t("notifTitle")}" aria-label="${t("notifTitle")}">
               ${icon("bell")}
               ${unreadNotifs > 0 ? `<span class="notif-dot"></span>` : ""}
             </button>
-            <button class="avatar-btn" data-nav="profile" title="${t("profileTitle")}">
-              <img src="./assets/portrait-natalia.jpg" alt="${state.userName}" />
+            <button class="avatar-btn" data-nav="profile" title="${t("profileTitle")}" aria-label="${t("profileTitle")}">
+              <img src="./assets/portrait-natalia.jpg" alt="${safeName}" />
             </button>
           </div>
         </div>
 
         <div class="search-box">
           ${icon("search")}
-          <input id="discoverSearch" type="text" value="${state.searchQuery}" placeholder="${t("searchPlaceholder")}" />
+          <input id="discoverSearch" type="text" value="${esc(state.searchQuery)}" placeholder="${t("searchPlaceholder")}" aria-label="${t("searchPlaceholder")}" />
         </div>
 
         <div class="chips-row">
@@ -618,34 +676,10 @@
 
         <div class="sec-row">
           <h2>${t("sectionRec")}</h2>
-          <span>${filtered.length} ${t("sectionCount")}</span>
+          <span id="discoverCount">${filtered.length} ${t("sectionCount")}</span>
         </div>
 
-        ${filtered.length === 0 ? `
-          <div class="detail-card" style="text-align:center">
-            <p class="detail-card-copy" style="margin-bottom:10px">${t("emptyFilter")}</p>
-            <button class="m3-chip active" id="clearDiscoverFilters">${t("clearFilters")}</button>
-          </div>
-        ` : `
-          <div class="product-grid">
-            ${filtered.map(p => `
-              <article class="product-card" data-product="${p.id}">
-                <div class="product-media">
-                  <img src="${p.image}" alt="${loc(p.name)}" />
-                  <span class="badge-float-tl"><span class="badge-dot" style="background:${p.swatch}"></span>${p.colorMatch}%</span>
-                  <span class="badge-float-tr">-${p.discount}%</span>
-                  ${p.secondhand ? `<span class="badge-float-bl">${t("secondhandTag")}</span>` : (p.fairtrade ? `<span class="badge-float-bl">${t("fairtradeTag")}</span>` : "")}
-                </div>
-                <div class="product-brand">${p.brand} · ${p.store}</div>
-                <div class="product-name">${loc(p.name)}</div>
-                <div class="product-price-row">
-                  <span class="price-now">${p.price} zł</span>
-                  <span class="price-old">${p.oldPrice} zł</span>
-                </div>
-              </article>
-            `).join("")}
-          </div>
-        `}
+        <div id="discoverResults">${renderDiscoverResults(filtered)}</div>
       </div>
     `;
   }
@@ -980,7 +1014,12 @@
           ].map(([id, label]) => `<button class="m3-chip ${state.dealFilter === id ? "active" : ""}" data-deal-filter="${id}">${label}</button>`).join("")}
         </div>
 
-        ${items.map(p => {
+        ${items.length === 0 ? `
+          <div class="detail-card" style="text-align:center">
+            <p class="detail-card-copy" style="margin-bottom:10px">${t("emptyFilter")}</p>
+            <button class="m3-chip active" id="clearDealFilters">${t("clearFilters")}</button>
+          </div>
+        ` : items.map(p => {
           const watched = !!state.watchedDeals[p.id];
           return `
             <div class="deal-card">
@@ -1025,7 +1064,7 @@
             <div class="top-bar-sub">${t("swapSub")}</div>
             <div class="top-bar-title">${t("swapTitle")}</div>
           </div>
-          <button class="icon-btn" data-nav="messages" title="${t("msgTitle")}">${icon("chat")}</button>
+          <button class="icon-btn" data-nav="messages" title="${t("msgTitle")}" aria-label="${t("msgTitle")}">${icon("chat")}</button>
         </div>
 
         <div class="segmented two">
@@ -1044,7 +1083,12 @@
           ].map(([id, label]) => `<button class="m3-chip ${state.swapFilter === id ? "active" : ""}" data-swap-filter="${id}">${label}</button>`).join("")}
         </div>
 
-        ${items.map(item => {
+        ${items.length === 0 ? `
+          <div class="detail-card" style="text-align:center">
+            <p class="detail-card-copy" style="margin-bottom:10px">${t("emptyFilter")}</p>
+            <button class="m3-chip active" id="clearSwapFilters">${t("clearFilters")}</button>
+          </div>
+        ` : items.map(item => {
           const sent = !!state.proposedSwaps[item.id];
           return `
             <article class="swap-card">
@@ -1103,7 +1147,12 @@
           <button class="seg-btn ${state.msgTab === "stylist" ? "active" : ""}" data-msg-tab="stylist">${t("msgTabStylist")}</button>
         </div>
 
-        ${visible.map(th => {
+        ${visible.length === 0 ? `
+          <div class="detail-card" style="text-align:center">
+            <p class="detail-card-copy" style="margin-bottom:10px">${t("msgEmpty")}</p>
+            <button class="m3-chip active" id="showAllMsgThreads">${t("msgShowAll")}</button>
+          </div>
+        ` : visible.map(th => {
           const lastMsg = th.messages[th.messages.length - 1];
           return `
             <div class="msg-row ${th.unread ? "unread" : ""}" data-open-thread="${th.id}">
@@ -1225,7 +1274,7 @@
             <div class="top-bar-title">${t("commTitle")}</div>
           </div>
           <div class="top-bar-actions">
-            <button class="icon-btn" data-nav="messages" title="${t("msgTitle")}">${icon("chat")}</button>
+            <button class="icon-btn" data-nav="messages" title="${t("msgTitle")}" aria-label="${t("msgTitle")}">${icon("chat")}</button>
             <button class="m3-chip active compact" id="openAskSheet">+ ${t("commAskBtn")}</button>
           </div>
         </div>
@@ -1285,10 +1334,10 @@
         </div>
 
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:8px">
-          <img src="./assets/portrait-natalia.jpg" alt="${state.userName}" style="width:62px;height:62px;border-radius:var(--md-sys-shape-corner-full);object-fit:cover;object-position:center 22%;border:2px solid var(--md-sys-color-primary-container)" />
+          <img src="./assets/portrait-natalia.jpg" alt="${esc(state.userName)}" style="width:62px;height:62px;border-radius:var(--md-sys-shape-corner-full);object-fit:cover;object-position:center 22%;border:2px solid var(--md-sys-color-primary-container)" />
           <div>
-            <strong style="font-family:var(--md-sys-typescale-font-display);font-size:1.2rem;display:block">${state.isGuest ? "Gość" : state.userName}</strong>
-            <span style="font-size:0.78rem;color:var(--md-sys-color-on-surface-variant)">${state.isGuest ? t("profileGuestRole") : `@${state.userName.toLowerCase()} · ${t("profileCity")}`}</span>
+            <strong style="font-family:var(--md-sys-typescale-font-display);font-size:1.2rem;display:block">${state.isGuest ? (state.lang === "pl" ? "Gość" : "Guest") : esc(state.userName)}</strong>
+            <span style="font-size:0.78rem;color:var(--md-sys-color-on-surface-variant)">${state.isGuest ? t("profileGuestRole") : `@${esc(state.userName.toLowerCase().replace(/\s+/g, ""))} · ${t("profileCity")}`}</span>
           </div>
         </div>
 
@@ -1393,7 +1442,7 @@
               </button>
             `).join("")}
           </div>
-          <textarea class="sheet-textarea" id="swapNoteInput" style="min-height:62px;margin-top:0" placeholder="${t("swapSheetNotePlaceholder")}"></textarea>
+          <textarea class="sheet-textarea" id="swapNoteInput" style="min-height:62px;margin-top:0" placeholder="${t("swapSheetNotePlaceholder")}">${esc(state.swapNoteDraft)}</textarea>
           <button class="m3-btn m3-btn-filled m3-btn-full" id="submitSwapBtn">${t("swapSheetSubmit")}</button>
         </div>
       </div>
@@ -1438,7 +1487,7 @@
       id: "u" + Date.now(),
       sender: "user",
       time: timeStr,
-      text: { pl: clean, en: clean },
+      text: { pl: esc(clean), en: esc(clean) },
       productId: attachedProductId || null
     });
     state.chatDraft = "";
@@ -1482,9 +1531,12 @@
         text: reply,
         productId: recId
       });
+      if (state.screen !== "thread" || state.activeThreadId !== th.id) th.unread = true;
       render();
-      const box = document.getElementById("chatMessages");
-      if (box) box.scrollTop = box.scrollHeight;
+      if (state.screen === "thread" && state.activeThreadId === th.id) {
+        const box = document.getElementById("chatMessages");
+        if (box) box.scrollTop = box.scrollHeight;
+      }
     }, 420);
   }
 
@@ -1569,13 +1621,150 @@
       </button>
     `).join("");
 
-    overlayRoot.innerHTML = renderAskSheet() + renderSwapSheet() + renderAddClosetSheet() + renderDemoDialog() + (state.toast ? `<div class="toast">${state.toast}</div>` : "");
+    renderOverlays();
     bindEvents();
 
     if (state.screen === "thread") {
       const box = document.getElementById("chatMessages");
       if (box) box.scrollTop = box.scrollHeight;
     }
+  }
+
+  function bindOverlayEvents() {
+    const demoBackdrop = document.getElementById("demoDialogBackdrop");
+    if (demoBackdrop) demoBackdrop.onclick = (e) => { if (e.target === demoBackdrop) { state.showDemoDialog = false; renderOverlays(); } };
+    const closeDemoBtn = document.getElementById("closeDemoDialogBtn");
+    if (closeDemoBtn) closeDemoBtn.onclick = () => { state.showDemoDialog = false; renderOverlays(); };
+
+    const addClosetBackdrop = document.getElementById("addClosetBackdrop");
+    if (addClosetBackdrop) addClosetBackdrop.onclick = (e) => { if (e.target === addClosetBackdrop) { state.showAddClosetSheet = false; renderOverlays(); } };
+    const submitClosetItem = document.getElementById("submitClosetItemBtn");
+    if (submitClosetItem) {
+      submitClosetItem.onclick = () => {
+        const nm = (document.getElementById("newItemName").value || "").trim() || (state.lang === "pl" ? "Nowy element garderoby" : "New wardrobe piece");
+        const br = (document.getElementById("newItemBrand").value || "").trim() || "Wardrapp";
+        const alsoSwap = document.getElementById("newItemSwapCheck").checked;
+        const newId = "c" + Date.now();
+        state.customClosetItems.unshift({
+          id: newId,
+          isCustom: true,
+          brand: esc(br),
+          colorMatch: 95,
+          swatch: "#EDE8DF",
+          image: "./assets/garment-knit.jpg",
+          shortName: { pl: esc(nm), en: esc(nm) }
+        });
+        if (alsoSwap) {
+          state.swapListings.unshift({
+            id: "swap-" + newId,
+            linkedProductId: "blazer",
+            owner: esc(state.userName),
+            handle: "@" + esc(state.userName.toLowerCase().replace(/\s+/g, "")),
+            city: { pl: "Warszawa", en: "Warsaw" },
+            size: state.sizeTop,
+            colorMatch: 95,
+            directSwapOnly: true,
+            image: "./assets/garment-knit.jpg",
+            condition: { pl: "Bardzo dobry", en: "Very good" },
+            title: { pl: esc(nm) + ", " + esc(br), en: esc(nm) + ", " + esc(br) },
+            lookingFor: { pl: "Minimalistyczne okrycie lub sweter", en: "Minimalist outer layer or knit" }
+          });
+        }
+        state.showAddClosetSheet = false;
+        render();
+        showToast(t("addClosetToast"));
+      };
+    }
+
+    const swapBackdrop = document.getElementById("swapBackdrop");
+    if (swapBackdrop) swapBackdrop.onclick = (e) => { if (e.target === swapBackdrop) { state.swapSheetItemId = null; renderOverlays(); } };
+    const swapNoteEl = document.getElementById("swapNoteInput");
+    if (swapNoteEl) swapNoteEl.oninput = (e) => { state.swapNoteDraft = e.target.value; };
+    document.querySelectorAll("[data-swap-offer]").forEach(el => {
+      el.onclick = () => {
+        state.swapOfferProductId = el.dataset.swapOffer;
+        document.querySelectorAll("[data-swap-offer]").forEach(b => b.classList.toggle("active", b === el));
+      };
+    });
+    const submitSwapBtn = document.getElementById("submitSwapBtn");
+    if (submitSwapBtn) {
+      submitSwapBtn.onclick = () => {
+        const listing = state.swapListings.find(x => x.id === state.swapSheetItemId);
+        const noteVal = (state.swapNoteDraft || "").trim();
+        state.proposedSwaps[state.swapSheetItemId] = true;
+        if (listing) {
+          let existing = state.threads.find(x => x.person === listing.owner);
+          const msgText = noteVal ? esc(noteVal) : (state.lang === "pl" ? "Wysyłam propozycję wymiany 1:1." : "Sending a 1-for-1 swap proposal.");
+          const nowStr = state.lang === "pl" ? "Teraz" : "Now";
+          if (!existing) {
+            existing = {
+              id: "t-" + Date.now(),
+              type: "swap",
+              unread: false,
+              person: listing.owner,
+              handle: listing.handle,
+              initials: listing.owner.slice(0, 2).toUpperCase(),
+              subtitle: listing.city,
+              swapOffer: {
+                incoming: false,
+                status: "pending",
+                theirProductId: listing.linkedProductId,
+                yourProductId: state.swapOfferProductId
+              },
+              messages: [{ id: "m" + Date.now(), sender: "user", time: nowStr, text: { pl: msgText, en: msgText } }]
+            };
+            state.threads.unshift(existing);
+          } else {
+            existing.swapOffer = {
+              incoming: false,
+              status: "pending",
+              theirProductId: listing.linkedProductId,
+              yourProductId: state.swapOfferProductId
+            };
+            existing.messages.push({ id: "m" + Date.now(), sender: "user", time: nowStr, text: { pl: msgText, en: msgText } });
+          }
+        }
+        state.swapSheetItemId = null;
+        state.swapNoteDraft = "";
+        render();
+        showToast(t("swapSentToast"));
+      };
+    }
+
+    const backdrop = document.getElementById("sheetBackdrop");
+    if (backdrop) backdrop.onclick = (e) => { if (e.target === backdrop) { state.showAskSheet = false; renderOverlays(); } };
+    const submitAsk = document.getElementById("submitAskBtn");
+    if (submitAsk) {
+      submitAsk.onclick = () => {
+        const val = (document.getElementById("askInput").value || "").trim();
+        if (!val) return;
+        state.posts.unshift({
+          id: "u" + Date.now(),
+          author: esc(state.userName),
+          handle: "@" + esc(state.userName.toLowerCase().replace(/\s+/g, "")),
+          time: { pl: "Przed chwilą", en: "Just now" },
+          tag: { pl: "Pytanie", en: "Question" },
+          friend: true,
+          image: null,
+          caption: { pl: esc(val), en: esc(val) },
+          likes: 1, liked: true, saved: false
+        });
+        state.showAskSheet = false;
+        render();
+        showToast(t("commPostedToast"));
+      };
+    }
+  }
+
+  function bindDiscoverResultClicks() {
+    document.querySelectorAll("#discoverResults [data-product]").forEach(el => {
+      el.onclick = () => {
+        state.selectedProductId = el.dataset.product;
+        navigateTo("detail");
+      };
+    });
+    const clearBtn = document.getElementById("clearDiscoverFilters");
+    if (clearBtn) clearBtn.onclick = () => { state.discoverFilter = "all"; state.searchQuery = ""; render(); };
   }
 
   function bindEvents() {
@@ -1594,12 +1783,8 @@
 
     // Demo Upload Popup triggers
     document.querySelectorAll("[data-demo-upload]").forEach(el => {
-      el.onclick = () => { state.showDemoDialog = true; render(); };
+      el.onclick = () => { state.showDemoDialog = true; renderOverlays(); };
     });
-    const demoBackdrop = document.getElementById("demoDialogBackdrop");
-    if (demoBackdrop) demoBackdrop.onclick = (e) => { if (e.target === demoBackdrop) { state.showDemoDialog = false; render(); } };
-    const closeDemoBtn = document.getElementById("closeDemoDialogBtn");
-    if (closeDemoBtn) closeDemoBtn.onclick = () => { state.showDemoDialog = false; render(); };
 
     // Onboarding
     const startReg = document.getElementById("startRegisterBtn");
@@ -1627,7 +1812,7 @@
     const loginBtn = document.getElementById("loginSubmitBtn");
     if (loginBtn) loginBtn.onclick = () => { state.isGuest = false; navigateTo("discover", true); };
     const resetBtn = document.getElementById("resetSubmitBtn");
-    if (resetBtn) resetBtn.onclick = () => { state.authTab = "login"; showToast(t("authResetToast")); };
+    if (resetBtn) resetBtn.onclick = () => { state.authTab = "login"; render(); showToast(t("authResetToast")); };
 
     // Setup 1: Preferences (toggle classes in-place for zero flicker or scroll jump)
     document.querySelectorAll("[data-toggle-style]").forEach(el => {
@@ -1676,7 +1861,7 @@
       el.onclick = () => { state.paletteTab = el.dataset.palTab; render(); };
     });
     const demoFaceBtn = document.getElementById("demoFaceAnalyzeBtn");
-    if (demoFaceBtn) demoFaceBtn.onclick = () => { state.facePhotoSample = true; state.paletteId = "soft-summer"; showToast(t("palPhotoAnalyzedToast")); };
+    if (demoFaceBtn) demoFaceBtn.onclick = () => { state.facePhotoSample = true; state.paletteId = "soft-summer"; render(); showToast(t("palPhotoAnalyzedToast")); };
     const toggleQuizBtn = document.getElementById("toggleOptQuizBtn");
     if (toggleQuizBtn) toggleQuizBtn.onclick = () => { state.showOptQuiz = !state.showOptQuiz; render(); };
 
@@ -1701,6 +1886,7 @@
     const markAll = document.getElementById("markAllReadBtn");
     if (markAll) markAll.onclick = () => {
       state.notifications.forEach(n => { n.unread = false; });
+      render();
       showToast(t("notifAllReadToast"));
     };
     document.querySelectorAll("[data-open-notif]").forEach(el => {
@@ -1726,9 +1912,12 @@
     if (searchEl) {
       searchEl.oninput = (e) => {
         state.searchQuery = e.target.value;
-        render();
-        const el = document.getElementById("discoverSearch");
-        if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+        const filtered = getDiscoverFiltered();
+        const resBox = document.getElementById("discoverResults");
+        const countEl = document.getElementById("discoverCount");
+        if (resBox) resBox.innerHTML = renderDiscoverResults(filtered);
+        if (countEl) countEl.textContent = `${filtered.length} ${t("sectionCount")}`;
+        bindDiscoverResultClicks();
       };
     }
 
@@ -1782,48 +1971,10 @@
       el.onclick = () => { state.builderDay = el.dataset.builderDay; render(); };
     });
     const saveOutfitBtn = document.getElementById("saveOutfitBtn");
-    if (saveOutfitBtn) saveOutfitBtn.onclick = () => { state.savedOutfitsCount += 1; showToast(t("builderSavedToast")); };
+    if (saveOutfitBtn) saveOutfitBtn.onclick = () => { state.savedOutfitsCount += 1; render(); showToast(t("builderSavedToast")); };
 
     const openAddCloset = document.getElementById("openAddCloset");
-    if (openAddCloset) openAddCloset.onclick = () => { state.showAddClosetSheet = true; render(); };
-    const addClosetBackdrop = document.getElementById("addClosetBackdrop");
-    if (addClosetBackdrop) addClosetBackdrop.onclick = (e) => { if (e.target === addClosetBackdrop) { state.showAddClosetSheet = false; render(); } };
-    const submitClosetItem = document.getElementById("submitClosetItemBtn");
-    if (submitClosetItem) {
-      submitClosetItem.onclick = () => {
-        const nm = (document.getElementById("newItemName").value || "").trim() || (state.lang === "pl" ? "Nowy element garderoby" : "New wardrobe piece");
-        const br = (document.getElementById("newItemBrand").value || "").trim() || "Wardrapp";
-        const alsoSwap = document.getElementById("newItemSwapCheck").checked;
-        const newId = "c" + Date.now();
-        state.customClosetItems.unshift({
-          id: newId,
-          isCustom: true,
-          brand: br,
-          colorMatch: 95,
-          swatch: "#EDE8DF",
-          image: "./assets/garment-knit.jpg",
-          shortName: { pl: nm, en: nm }
-        });
-        if (alsoSwap) {
-          state.swapListings.unshift({
-            id: "swap-" + newId,
-            linkedProductId: "knit",
-            owner: state.userName,
-            handle: "@" + state.userName.toLowerCase(),
-            city: { pl: "Warszawa", en: "Warsaw" },
-            size: state.sizeTop,
-            colorMatch: 95,
-            directSwapOnly: true,
-            image: "./assets/garment-knit.jpg",
-            condition: { pl: "Bardzo dobry", en: "Very good" },
-            title: { pl: nm + ", " + br, en: nm + ", " + br },
-            lookingFor: { pl: "Minimalistyczne okrycie lub sweter", en: "Minimalist outer layer or knit" }
-          });
-        }
-        state.showAddClosetSheet = false;
-        showToast(t("addClosetToast"));
-      };
-    }
+    if (openAddCloset) openAddCloset.onclick = () => { state.showAddClosetSheet = true; renderOverlays(); };
 
     // Deals & Alerts
     document.querySelectorAll("[data-alert]").forEach(el => {
@@ -1832,6 +1983,8 @@
     document.querySelectorAll("[data-deal-filter]").forEach(el => {
       el.onclick = () => { state.dealFilter = el.dataset.dealFilter; render(); };
     });
+    const clearDealFilters = document.getElementById("clearDealFilters");
+    if (clearDealFilters) clearDealFilters.onclick = () => { state.dealFilter = "all"; render(); };
     document.querySelectorAll("[data-watch]").forEach(el => {
       el.onclick = () => { const id = el.dataset.watch; state.watchedDeals[id] = !state.watchedDeals[id]; render(); };
     });
@@ -1840,62 +1993,18 @@
     document.querySelectorAll("[data-swap-filter]").forEach(el => {
       el.onclick = () => { state.swapFilter = el.dataset.swapFilter; render(); };
     });
+    const clearSwapFilters = document.getElementById("clearSwapFilters");
+    if (clearSwapFilters) clearSwapFilters.onclick = () => { state.swapFilter = "all"; render(); };
     document.querySelectorAll("[data-open-swap]").forEach(el => {
-      el.onclick = () => { state.swapSheetItemId = el.dataset.openSwap; render(); };
+      el.onclick = () => { state.swapSheetItemId = el.dataset.openSwap; state.swapNoteDraft = ""; renderOverlays(); };
     });
-    const swapBackdrop = document.getElementById("swapBackdrop");
-    if (swapBackdrop) swapBackdrop.onclick = (e) => { if (e.target === swapBackdrop) { state.swapSheetItemId = null; render(); } };
-    document.querySelectorAll("[data-swap-offer]").forEach(el => {
-      el.onclick = () => { state.swapOfferProductId = el.dataset.swapOffer; render(); };
-    });
-    const submitSwapBtn = document.getElementById("submitSwapBtn");
-    if (submitSwapBtn) {
-      submitSwapBtn.onclick = () => {
-        const listing = state.swapListings.find(x => x.id === state.swapSheetItemId);
-        const noteEl = document.getElementById("swapNoteInput");
-        const noteVal = noteEl ? noteEl.value.trim() : "";
-        state.proposedSwaps[state.swapSheetItemId] = true;
-        if (listing) {
-          let existing = state.threads.find(x => x.person === listing.owner);
-          const msgText = noteVal || (state.lang === "pl" ? "Wysyłam propozycję wymiany 1:1." : "Sending a 1-for-1 swap proposal.");
-          const nowStr = "Teraz";
-          if (!existing) {
-            existing = {
-              id: "t-" + Date.now(),
-              type: "swap",
-              unread: false,
-              person: listing.owner,
-              handle: listing.handle,
-              initials: listing.owner.slice(0, 2).toUpperCase(),
-              subtitle: listing.city,
-              swapOffer: {
-                incoming: false,
-                status: "pending",
-                theirProductId: listing.linkedProductId,
-                yourProductId: state.swapOfferProductId
-              },
-              messages: [{ id: "m" + Date.now(), sender: "user", time: nowStr, text: { pl: msgText, en: msgText } }]
-            };
-            state.threads.unshift(existing);
-          } else {
-            existing.swapOffer = {
-              incoming: false,
-              status: "pending",
-              theirProductId: listing.linkedProductId,
-              yourProductId: state.swapOfferProductId
-            };
-            existing.messages.push({ id: "m" + Date.now(), sender: "user", time: nowStr, text: { pl: msgText, en: msgText } });
-          }
-        }
-        state.swapSheetItemId = null;
-        showToast(t("swapSentToast"));
-      };
-    }
 
     // Messages Inbox & Thread events
     document.querySelectorAll("[data-msg-tab]").forEach(el => {
       el.onclick = () => { state.msgTab = el.dataset.msgTab; render(); };
     });
+    const showAllMsg = document.getElementById("showAllMsgThreads");
+    if (showAllMsg) showAllMsg.onclick = () => { state.msgTab = "all"; render(); };
     document.querySelectorAll("[data-open-thread]").forEach(el => {
       el.onclick = () => openThread(el.dataset.openThread);
     });
@@ -1903,12 +2012,14 @@
     if (acceptSwap) acceptSwap.onclick = () => {
       const th = state.threads.find(x => x.id === state.activeThreadId);
       if (th && th.swapOffer) th.swapOffer.status = "accepted";
+      render();
       showToast(t("msgSwapAcceptedToast"));
     };
     const declineSwap = document.getElementById("declineThreadSwapBtn");
     if (declineSwap) declineSwap.onclick = () => {
       const th = state.threads.find(x => x.id === state.activeThreadId);
       if (th && th.swapOffer) th.swapOffer.status = "declined";
+      render();
       showToast(t("msgSwapDeclinedToast"));
     };
 
@@ -1932,6 +2043,7 @@
         if (!state.pollVote) {
           state.pollVote = el.dataset.vote;
           state.pollCounts[state.pollVote] += 1;
+          render();
           showToast(t("commVotedToast"));
         }
       };
@@ -1949,29 +2061,7 @@
       };
     });
     const openAsk = document.getElementById("openAskSheet");
-    if (openAsk) openAsk.onclick = () => { state.showAskSheet = true; render(); };
-    const backdrop = document.getElementById("sheetBackdrop");
-    if (backdrop) backdrop.onclick = (e) => { if (e.target === backdrop) { state.showAskSheet = false; render(); } };
-    const submitAsk = document.getElementById("submitAskBtn");
-    if (submitAsk) {
-      submitAsk.onclick = () => {
-        const val = (document.getElementById("askInput").value || "").trim();
-        if (!val) return;
-        state.posts.unshift({
-          id: "u" + Date.now(),
-          author: state.userName,
-          handle: "@" + state.userName.toLowerCase(),
-          time: { pl: "Przed chwilą", en: "Just now" },
-          tag: { pl: "Pytanie", en: "Question" },
-          friend: true,
-          image: null,
-          caption: { pl: val, en: val },
-          likes: 1, liked: true, saved: false
-        });
-        state.showAskSheet = false;
-        showToast(t("commPostedToast"));
-      };
-    }
+    if (openAsk) openAsk.onclick = () => { state.showAskSheet = true; renderOverlays(); };
 
     document.querySelectorAll("[data-toast]").forEach(el => {
       el.onclick = () => showToast(el.dataset.toast);
