@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Wardrapp — Mobile App Prototype (Material Design 3)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Encode+Sans+Condensed:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/app.css" />
+</head>
+<body>
+  <div class="stage">
+    <aside class="side-dock">
+      <div class="dock-brand">
+        <span class="dock-mark">W</span>
+        <div>
+          <div>Wardrapp</div>
+          <div style="font-size:0.72rem;font-weight:500;color:var(--md-sys-color-on-surface-variant)" data-dock-i18n="dockTitle">Podgląd prototypu</div>
+        </div>
+      </div>
+
+      <div class="dock-row">
+        <button class="dock-pill" id="dockLang" type="button">EN</button>
+        <button class="dock-pill" id="dockTheme" type="button">Ciemny</button>
+      </div>
+
+      <div class="dock-label" data-dock-i18n="dockJump">Skocz do ekranu:</div>
+      <div class="dock-screens">
+        <button class="dock-screen-btn" data-jump="onboarding" data-dock-i18n="dockS1">01 Start</button>
+        <button class="dock-screen-btn" data-jump="auth" data-dock-i18n="dockS2">02 Rejestracja</button>
+        <button class="dock-screen-btn" data-jump="setup-prefs" data-dock-i18n="dockS3">03 Preferencje</button>
+        <button class="dock-screen-btn" data-jump="setup-palette" data-dock-i18n="dockS4">04 Dobór palety</button>
+        <button class="dock-screen-btn" data-jump="setup-photo" data-dock-i18n="dockS5">05 Zdjęcie bazowe</button>
+        <button class="dock-screen-btn" data-jump="discover" data-dock-i18n="dockS6">06 Odkrywaj</button>
+        <button class="dock-screen-btn" data-jump="detail" data-dock-i18n="dockS7">07 Produkt</button>
+        <button class="dock-screen-btn" data-jump="ai" data-dock-i18n="dockS8">08 Przymierzalnia</button>
+        <button class="dock-screen-btn" data-jump="closet" data-dock-i18n="dockS9">09 Szafa</button>
+        <button class="dock-screen-btn" data-jump="color" data-dock-i18n="dockS10">10 Kolory</button>
+        <button class="dock-screen-btn" data-jump="deals" data-dock-i18n="dockS11">11 Okazje</button>
+        <button class="dock-screen-btn" data-jump="swap" data-dock-i18n="dockS12">12 Wymiana</button>
+        <button class="dock-screen-btn" data-jump="messages" data-dock-i18n="dockS13">13 Wiadomości</button>
+        <button class="dock-screen-btn" data-jump="community" data-dock-i18n="dockS14">14 Społeczność</button>
+        <button class="dock-screen-btn" data-jump="notifications" data-dock-i18n="dockS15">15 Powiadomienia</button>
+        <button class="dock-screen-btn" data-jump="profile" data-dock-i18n="dockS16">16 Profil</button>
+      </div>
+
+      <div class="dock-links" style="font-size:0.72rem;color:var(--md-sys-color-on-surface-variant)">
+        <span>Wardrapp · Material Design 3 Prototype</span>
+      </div>
+    </aside>
+
+    <main class="phone-shell" aria-label="Wardrapp Mobile Prototype">
+      <div class="phone-screen">
+        <div class="status-bar" id="statusBar">
+          <span>9:41</span>
+          <div class="status-notch"></div>
+          <div class="status-icons">
+            <button class="mobile-lang-btn" id="mobileLangBtn" type="button" aria-label="Switch language">EN</button>
+            <span>5G</span>
+            <span>100%</span>
+          </div>
+        </div>
+
+        <div class="app-body" id="appBody"></div>
+        <nav class="bottom-nav" id="bottomNav" aria-label="Primary Navigation"></nav>
+        <div id="overlayRoot"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="./src/i18n.js"></script>
+  <script src="./src/data.js"></script>
+  <script src="./src/app.js"></script>
+</body>
+</html>
