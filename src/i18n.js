@@ -39,7 +39,7 @@ window.WardrappI18n = {
     // Onboarding
     onbBadge: "Wirtualna przymierzalnia",
     onbTitle: "Przymierz, zanim kupisz.",
-    onbDesc: "Dodaj jedno zdjęcie, dobierz paletę kolorów i testuj rzeczy ze sklepów oraz wymian w jednym miejscu.",
+    onbDesc: "Jedno zdjęcie wystarczy, żeby sprawdzić fason, kolor i ceny przed zakupem.",
     onbCtaStart: "Zacznij teraz",
     onbCtaLogin: "Zaloguj się",
     onbCtaGuest: "Wejdź jako gość",
@@ -125,15 +125,12 @@ window.WardrappI18n = {
     notifMarkAll: "Oznacz jako przeczytane",
     notifAllReadToast: "Wszystkie powiadomienia oznaczone jako przeczytane.",
 
-    // Discover & Home Reel
+    // Discover
+    currency: "zł",
     greetingSubGuest: "Tryb gościa · załóż konto, aby zapisać paletę",
     greetingTitleGuest: "Dzień dobry",
     greetingSub: "Paleta:",
     greetingTitle: "Dzień dobry,",
-    reelPill: "Przymierzalnia · Cztery style",
-    reelTitle: "Jedno zdjęcie, różne stylizacje",
-    reelSub: "Streetwear, sukienka, biuro i smart casual w jednym miejscu.",
-    reelAction: "Sprawdź",
     searchPlaceholder: "Szukaj ubrań, marek, okazji",
     chipAll: "Dla Ciebie",
     chipColor: "Paleta 90%+",
@@ -177,8 +174,8 @@ window.WardrappI18n = {
     // Fitting Room
     aiTitle: "Przymierzalnia",
     aiSub: "Na zdjęciu pokazowym",
-    aiBadgeResult: "PO PRZYMIARCE",
-    aiBadgeBase: "ZDJĘCIE BAZOWE",
+    aiBadgeResult: "Po przymiarce",
+    aiBadgeBase: "Zdjęcie bazowe",
     aiGenerating: "Dopasowuję wybrany element...",
     aiToggleBefore: "Przed",
     aiToggleAfter: "Po",
@@ -193,7 +190,6 @@ window.WardrappI18n = {
     aiSaveLook: "Zapisz",
     aiAskStylist: "Zapytaj stylistkę",
     aiSavedToast: "Zapisano w szafie.",
-    aiZero3dNote: "Działa również na zwykłych zdjęciach z Vinted i z wymiany.",
     aiUnavailableToast: "Podgląd tego modelu wymaga aktywnego API przymiarek.",
 
     // Closet & Outfit Builder
@@ -374,7 +370,7 @@ window.WardrappI18n = {
     // Onboarding
     onbBadge: "Virtual fitting room",
     onbTitle: "Try the look before you buy.",
-    onbDesc: "Add one photo, find your color palette, and test pieces from stores and swaps in one place.",
+    onbDesc: "One photo is enough to check fit, shade, and store prices before buying.",
     onbCtaStart: "Get started",
     onbCtaLogin: "Sign in",
     onbCtaGuest: "Explore as guest",
@@ -460,15 +456,12 @@ window.WardrappI18n = {
     notifMarkAll: "Mark all read",
     notifAllReadToast: "All notifications marked as read.",
 
-    // Discover & Home Reel
+    // Discover
+    currency: "PLN",
     greetingSubGuest: "Guest mode · create an account to save your palette",
     greetingTitleGuest: "Good morning",
     greetingSub: "Palette:",
     greetingTitle: "Good morning,",
-    reelPill: "Fitting room · Four styles",
-    reelTitle: "One photo, four looks",
-    reelSub: "Streetwear, slip dress, office and smart casual in one place.",
-    reelAction: "Explore",
     searchPlaceholder: "Search clothes, brands, deals",
     chipAll: "For you",
     chipColor: "Palette 90%+",
@@ -512,8 +505,8 @@ window.WardrappI18n = {
     // Fitting Room
     aiTitle: "Fitting room",
     aiSub: "On sample photo",
-    aiBadgeResult: "FITTED PREVIEW",
-    aiBadgeBase: "BASE PHOTO",
+    aiBadgeResult: "Fitted preview",
+    aiBadgeBase: "Base photo",
     aiGenerating: "Fitting selected item...",
     aiToggleBefore: "Before",
     aiToggleAfter: "After",
@@ -528,7 +521,6 @@ window.WardrappI18n = {
     aiSaveLook: "Save",
     aiAskStylist: "Ask stylist",
     aiSavedToast: "Saved to closet.",
-    aiZero3dNote: "Also works on regular Vinted and swap photos.",
     aiUnavailableToast: "Preview for this item requires the live fitting API.",
 
     // Closet

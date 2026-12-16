@@ -160,6 +160,13 @@
     return DATA.palettes[state.paletteId] || DATA.palettes["soft-summer"];
   }
 
+  function getProductMatch(p) {
+    if (p && p.matchByPalette && p.matchByPalette[state.paletteId] != null) {
+      return p.matchByPalette[state.paletteId];
+    }
+    return (p && p.colorMatch) || 90;
+  }
+
   function computePaletteFromQuiz() {
     if (state.quizUndertone === "warm") {
       state.paletteId = state.quizContrast === "high" ? "warm-autumn" : "light-spring";
@@ -544,7 +551,7 @@
   function getDiscoverFiltered() {
     const q = state.searchQuery.trim().toLowerCase();
     return DATA.products.filter(p => {
-      if (state.discoverFilter === "color" && p.colorMatch < 93) return false;
+      if (state.discoverFilter === "color" && getProductMatch(p) < 90) return false;
       if (state.discoverFilter === "fairtrade" && !p.fairtrade) return false;
       if (state.discoverFilter === "secondhand" && !p.secondhand) return false;
       if (state.discoverFilter === "office" && !p.office) return false;
@@ -571,15 +578,15 @@
           <article class="product-card" data-product="${p.id}">
             <div class="product-media">
               <img src="${p.image}" alt="${loc(p.name)}" />
-              <span class="badge-float-tl"><span class="badge-dot" style="background:${p.swatch}"></span>${p.colorMatch}%</span>
+              <span class="badge-float-tl"><span class="badge-dot" style="background:${p.swatch}"></span>${getProductMatch(p)}%</span>
               <span class="badge-float-tr">-${p.discount}%</span>
               ${p.secondhand ? `<span class="badge-float-bl">${t("secondhandTag")}</span>` : (p.fairtrade ? `<span class="badge-float-bl">${t("fairtradeTag")}</span>` : "")}
             </div>
             <div class="product-brand">${p.brand} · ${p.store}</div>
             <div class="product-name">${loc(p.name)}</div>
             <div class="product-price-row">
-              <span class="price-now">${p.price} zł</span>
-              <span class="price-old">${p.oldPrice} zł</span>
+              <span class="price-now">${p.price} ${t("currency")}</span>
+              <span class="price-old">${p.oldPrice} ${t("currency")}</span>
             </div>
           </article>
         `).join("")}
@@ -701,13 +708,13 @@
             <h1 class="detail-title">${loc(p.name)}</h1>
           </div>
           <div class="detail-price-box">
-            <div class="detail-price-now">${p.price} zł</div>
-            <div class="price-old">${p.oldPrice} zł</div>
+            <div class="detail-price-now">${p.price} ${t("currency")}</div>
+            <div class="price-old">${p.oldPrice} ${t("currency")}</div>
           </div>
         </div>
 
         <div class="cta-pair">
-          <button class="m3-btn m3-btn-filled" data-try-ai="${p.id}">${icon("ai")} ${t("tryInAI")}</button>
+          <button class="m3-btn ${p.tryonReady ? "m3-btn-filled" : "m3-btn-outlined"}" data-try-ai="${p.id}">${icon("ai")} ${t("tryInAI")}</button>
           <button class="m3-btn ${inCloset ? "m3-btn-tonal" : "m3-btn-outlined"}" data-toggle-closet="${p.id}">
             ${inCloset ? t("inCloset") : t("addToCloset")}
           </button>
@@ -716,7 +723,7 @@
         <div class="detail-card">
           <div class="detail-card-head">
             <strong class="detail-card-title">${t("colorMatchTitle")}</strong>
-            <span class="match-pill">${p.colorMatch}% ${t("matchLabel")}</span>
+            <span class="match-pill">${getProductMatch(p)}% ${t("matchLabel")}</span>
           </div>
           <p class="detail-card-copy">${t("colorMatchExplain")}</p>
         </div>
@@ -738,8 +745,8 @@
                 <div style="font-size:0.72rem;color:var(--md-sys-color-on-surface-variant)">${loc(s.note)}</div>
               </div>
               <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
-                <strong style="font-size:0.86rem;white-space:nowrap">${s.price} zł</strong>
-                <button class="m3-chip active compact" data-toast="${s.name}: ${s.price} zł">${t("goToStore")}</button>
+                <strong style="font-size:0.86rem;white-space:nowrap">${s.price} ${t("currency")}</strong>
+                <button class="m3-chip active compact" data-toast="${s.name}: ${s.price} ${t("currency")}">${t("goToStore")}</button>
               </div>
             </div>
           `).join("")}
@@ -781,7 +788,7 @@
             </div>
           ` : ""}
           <div class="ar-live-pill">
-            <span class="ar-pulse"></span>${state.aiMode === "before" ? t("aiBadgeBase") : t("aiBadgeResult")}
+            ${state.aiMode === "before" ? t("aiBadgeBase") : t("aiBadgeResult")}
           </div>
           <button class="ar-light-btn" id="aiLightBtn">${state.aiWarmLight ? t("aiLightWarm") : t("aiLightDay")}</button>
 
@@ -809,14 +816,13 @@
         <div class="detail-card">
           <div class="detail-card-head" style="margin-bottom:0">
             <strong class="detail-card-title">${t("aiFitTitle")}</strong>
-            <span style="font-size:0.74rem;font-weight:700;color:var(--md-sys-color-primary)">${state.selectedSize} · ${p.colorMatch}%</span>
+            <span style="font-size:0.74rem;font-weight:700;color:var(--md-sys-color-primary)">${state.selectedSize} · ${getProductMatch(p)}%</span>
           </div>
           <div class="fit-grid">
             <div class="fit-cell">${t("aiFitDrape")}<b>${fit.drape}</b></div>
             <div class="fit-cell">${t("aiFitLength")}<b>${fit.length}</b></div>
-            <div class="fit-cell">${t("aiFitPalette")}<b>${fit.palette}</b></div>
+            <div class="fit-cell">${t("aiFitPalette")}<b>${getProductMatch(p)}% ${loc(getActivePalette().name)}</b></div>
           </div>
-          <div style="margin-top:8px;font-size:0.72rem;color:var(--md-sys-color-tertiary);font-weight:600">${t("aiZero3dNote")}</div>
         </div>
 
         <div class="cta-pair" style="margin:0">
@@ -836,7 +842,7 @@
     const bottoms = DATA.products.filter(p => p.category === "bottom");
     const curTop = DATA.products.find(p => p.id === state.builderTopId) || tops[0];
     const curBot = DATA.products.find(p => p.id === state.builderBottomId) || bottoms[0];
-    const harmony = Math.round((curTop.colorMatch + curBot.colorMatch) / 2);
+    const harmony = Math.round((getProductMatch(curTop) + getProductMatch(curBot)) / 2);
 
     return `
       <div class="screen">
@@ -863,7 +869,7 @@
               <article class="product-card" ${p.isCustom ? "" : `data-product="${p.id}"`}>
                 <div class="product-media">
                   <img src="${p.image}" alt="${loc(p.shortName)}" />
-                  <span class="badge-float-tl"><span class="badge-dot" style="background:${p.swatch}"></span>${p.colorMatch}%</span>
+                  <span class="badge-float-tl"><span class="badge-dot" style="background:${p.swatch}"></span>${getProductMatch(p)}%</span>
                 </div>
                 <div class="product-brand">${p.brand}</div>
                 <div class="product-name">${loc(p.shortName)}</div>
@@ -910,7 +916,7 @@
                   <div>
                     <div class="product-brand">${p.brand} · ${p.store}</div>
                     <div class="product-name">${loc(p.name)}</div>
-                    <div class="product-price-row" style="margin-top:4px"><span class="price-now">${p.price} zł</span><span class="price-old">${p.oldPrice} zł</span></div>
+                    <div class="product-price-row" style="margin-top:4px"><span class="price-now">${p.price} ${t("currency")}</span><span class="price-old">${p.oldPrice} ${t("currency")}</span></div>
                   </div>
                   <button class="m3-chip ${on ? "active" : ""}" data-alert="${p.id}">${on ? t("alertActive") : t("alertOff")}</button>
                 </div>
@@ -1032,10 +1038,10 @@
                   </div>
                   <div class="product-name" data-product="${p.id}" style="cursor:pointer">${loc(p.name)}</div>
                   <div class="product-price-row" style="margin-top:4px">
-                    <span class="price-now">${p.price} zł</span>
-                    <span class="price-old">${p.oldPrice} zł</span>
+                    <span class="price-now">${p.price} ${t("currency")}</span>
+                    <span class="price-old">${p.oldPrice} ${t("currency")}</span>
                   </div>
-                  <div style="font-size:0.68rem;color:var(--md-sys-color-tertiary);font-weight:600;margin-top:2px">${t("dealLowest30")} · ${p.colorMatch}%</div>
+                  <div style="font-size:0.68rem;color:var(--md-sys-color-tertiary);font-weight:600;margin-top:2px">${t("dealLowest30")} · ${getProductMatch(p)}%</div>
                 </div>
                 <div style="display:flex;gap:6px;margin-top:6px">
                   <button class="m3-chip compact ${watched ? "active" : ""}" data-watch="${p.id}">${watched ? t("dealSaved") : t("dealSave")}</button>
@@ -1050,8 +1056,12 @@
   }
 
   function renderSwap() {
+    const getSwapMatch = (item) => {
+      const linked = DATA.products.find(x => x.id === item.linkedProductId);
+      return linked ? getProductMatch(linked) : item.colorMatch;
+    };
     const items = state.swapListings.filter(item => {
-      if (state.swapFilter === "palette") return item.colorMatch >= 93;
+      if (state.swapFilter === "palette") return getSwapMatch(item) >= 90;
       if (state.swapFilter === "sizeS") return item.size === "S";
       if (state.swapFilter === "direct") return item.directSwapOnly;
       return true;
@@ -1098,7 +1108,7 @@
                   <div>
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px">
                       <span style="font-size:0.72rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.owner} <span style="font-weight:400;color:var(--md-sys-color-on-surface-variant)">${item.handle}</span></span>
-                      <span class="match-pill" style="padding:2px 8px;font-size:0.66rem">${item.colorMatch}%</span>
+                      <span class="match-pill" style="padding:2px 8px;font-size:0.66rem">${getSwapMatch(item)}%</span>
                     </div>
                     <strong style="font-size:0.84rem;line-height:1.3;display:block">${loc(item.title)}</strong>
                     <div style="font-size:0.72rem;color:var(--md-sys-color-on-surface-variant);margin-top:4px">${t("swapCondition")}: ${loc(item.condition)} · ${item.size}</div>
@@ -1160,7 +1170,7 @@
               <div class="msg-body">
                 <div class="msg-top">
                   <strong>${th.person}</strong>
-                  <span>${lastMsg ? lastMsg.time : ""}</span>
+                  <span>${lastMsg ? loc(lastMsg.time) : ""}</span>
                 </div>
                 <div class="msg-preview">${lastMsg ? loc(lastMsg.text) : ""}</div>
                 ${th.swapOffer ? `<span class="msg-swap-tag">${t("msgSwapBadge")}</span>` : ""}
@@ -1232,13 +1242,13 @@
                   <div class="chat-prod-embed">
                     <img src="${p.image}" alt="${loc(p.shortName)}" />
                     <div style="flex:1;min-width:0">
-                      <div style="font-size:0.68rem;font-weight:700;color:var(--md-sys-color-on-surface-variant)">${p.brand} · ${p.price} zł</div>
+                      <div style="font-size:0.68rem;font-weight:700;color:var(--md-sys-color-on-surface-variant)">${p.brand} · ${p.price} ${t("currency")}</div>
                       <div style="font-size:0.76rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${loc(p.shortName)}</div>
                       <button class="m3-chip active compact" style="margin-top:4px" data-try-ai="${p.id}">${t("chatTryBtn")}</button>
                     </div>
                   </div>
                 ` : ""}
-                <span class="bubble-time">${m.time}</span>
+                <span class="bubble-time">${loc(m.time)}</span>
               </div>
             `;
           }).join("")}
@@ -1253,7 +1263,7 @@
         ` : ""}
 
         <div class="chat-composer">
-          <input id="chatInput" type="text" value="${state.chatDraft}" placeholder="${t("chatPlaceholder")}" />
+          <input id="chatInput" type="text" value="${esc(state.chatDraft)}" placeholder="${t("chatPlaceholder")}" />
           <button class="m3-btn m3-btn-filled" id="chatSendBtn" style="height:42px;padding:0 16px;font-size:0.8rem">${t("chatSend")}</button>
         </div>
       </div>
@@ -1286,7 +1296,7 @@
         </div>
 
         <div class="poll-card">
-          <div style="font-size:0.7rem;font-weight:700;color:var(--md-sys-color-primary);margin-bottom:4px">${t("pollLabel")} · @${state.userName.toLowerCase()}</div>
+          <div style="font-size:0.7rem;font-weight:700;color:var(--md-sys-color-primary);margin-bottom:4px">${t("pollLabel")} · @${esc(state.userName.toLowerCase().replace(/\s+/g, ""))}</div>
           <strong style="font-size:0.86rem;line-height:1.35;display:block">${t("commVotePrompt")}</strong>
           <button class="poll-opt ${state.pollVote === "trench" ? "voted" : ""}" data-vote="trench">
             <span>1. ${loc(DATA.products[0].shortName)} (COS)</span>
@@ -1344,7 +1354,7 @@
         <div class="stat-grid">
           <div class="stat-box"><strong>${state.closetIds.size + state.customClosetItems.length}</strong><span>${t("statCloset")}</span></div>
           <div class="stat-box"><strong>${state.savedOutfitsCount}</strong><span>${t("statOutfits")}</span></div>
-          <div class="stat-box"><strong>640 zł</strong><span>${t("statSaved")}</span></div>
+          <div class="stat-box"><strong>640 ${t("currency")}</strong><span>${t("statSaved")}</span></div>
         </div>
 
         <div class="detail-card" style="background:var(--md-sys-color-primary-container);border-color:transparent;margin-bottom:16px">

@@ -9,6 +9,7 @@ window.WardrappData = {
       oldPrice: 890,
       discount: 38,
       colorMatch: 96,
+      matchByPalette: { "soft-summer": 96, "cool-winter": 76, "warm-autumn": 98, "light-spring": 95 },
       category: "outerwear",
       office: true,
       fairtrade: true,
@@ -46,6 +47,7 @@ window.WardrappData = {
       oldPrice: 649,
       discount: 34,
       colorMatch: 98,
+      matchByPalette: { "soft-summer": 98, "cool-winter": 97, "warm-autumn": 74, "light-spring": 72 },
       category: "outerwear",
       office: true,
       fairtrade: true,
@@ -82,6 +84,7 @@ window.WardrappData = {
       oldPrice: 490,
       discount: 56,
       colorMatch: 94,
+      matchByPalette: { "soft-summer": 94, "cool-winter": 84, "warm-autumn": 92, "light-spring": 96 },
       category: "top",
       office: true,
       fairtrade: true,
@@ -118,6 +121,7 @@ window.WardrappData = {
       oldPrice: 399,
       discount: 30,
       colorMatch: 95,
+      matchByPalette: { "soft-summer": 95, "cool-winter": 96, "warm-autumn": 77, "light-spring": 79 },
       category: "bottom",
       office: true,
       fairtrade: false,
@@ -154,6 +158,7 @@ window.WardrappData = {
       oldPrice: 349,
       discount: 54,
       colorMatch: 92,
+      matchByPalette: { "soft-summer": 92, "cool-winter": 82, "warm-autumn": 85, "light-spring": 90 },
       category: "bottom",
       office: false,
       fairtrade: true,
@@ -184,12 +189,13 @@ window.WardrappData = {
     },
     {
       id: "accessories",
-      brand: "Vagabond i Polène",
+      brand: "Vagabond",
       store: "Answear",
       price: 389,
       oldPrice: 520,
       discount: 25,
       colorMatch: 90,
+      matchByPalette: { "soft-summer": 90, "cool-winter": 94, "warm-autumn": 82, "light-spring": 81 },
       category: "accessories",
       office: true,
       fairtrade: false,
@@ -378,7 +384,7 @@ window.WardrappData = {
       threadId: "t-ola",
       time: { pl: "1 godz. temu", en: "1h ago" },
       title: { pl: "Nowa propozycja wymiany od Oli M.", en: "New swap proposal from Ola M." },
-      body: { pl: "Chce wymienić kremowy golf z kaszmiru za Twój piaskowy trencz lub marynarkę.", en: "She wants to swap her ivory cashmere knit for your sand trench or blazer." }
+      body: { pl: "Chce wymienić grafitowe spodnie Massimo Dutti za Twój piaskowy trencz COS.", en: "She wants to swap her charcoal Massimo Dutti trousers for your COS sand trench." }
     },
     {
       id: "n3",
@@ -401,6 +407,34 @@ window.WardrappData = {
 
   swapListings: [
     {
+      id: "swap-dress",
+      linkedProductId: "dress",
+      owner: "Zofia K.",
+      handle: "@zofia.slow",
+      city: { pl: "Kraków, paczkomat", en: "Kraków, parcel locker" },
+      size: "S",
+      colorMatch: 92,
+      directSwapOnly: false,
+      image: "./assets/garment-dress.jpg",
+      condition: { pl: "Jak nowa, 100% tencel", en: "Like new, 100% Tencel" },
+      title: { pl: "Satynowa sukienka midi, zgaszona szałwia", en: "Satin midi slip dress, muted sage" },
+      lookingFor: { pl: "Prosty trencz albo skórzana torba", en: "A simple trench coat or a leather tote" }
+    },
+    {
+      id: "swap-trousers",
+      linkedProductId: "trousers",
+      owner: "Klara B.",
+      handle: "@klara.wro",
+      city: { pl: "Wrocław, odbiór osobisty lub paczkomat", en: "Wrocław, meetup or parcel locker" },
+      size: "M",
+      colorMatch: 95,
+      directSwapOnly: true,
+      image: "./assets/garment-trousers.jpg",
+      condition: { pl: "Bardzo dobry, 78% wełny", en: "Very good, 78% wool" },
+      title: { pl: "Grafitowe spodnie z zakładkami, Massimo Dutti", en: "Charcoal pleated trousers, Massimo Dutti" },
+      lookingFor: { pl: "Kaszmirowy sweter w chłodnym odcieniu", en: "A cashmere sweater in a cool shade" }
+    },
+    {
       id: "swap-knit",
       linkedProductId: "knit",
       owner: "Ola M.",
@@ -413,34 +447,6 @@ window.WardrappData = {
       condition: { pl: "Jak nowy, dwa razy założony", en: "Like new, worn twice" },
       title: { pl: "Kremowy golf z kaszmiru, Elementy", en: "Ivory cashmere turtleneck, Elementy" },
       lookingFor: { pl: "Marynarka oversize albo wełniane spodnie w rozmiarze S", en: "An oversized blazer or wool trousers in size S" }
-    },
-    {
-      id: "swap-dress",
-      linkedProductId: "dress",
-      owner: "Zofia K.",
-      handle: "@zofia.slow",
-      city: { pl: "Kraków, paczkomat", en: "Kraków, parcel locker" },
-      size: "S",
-      colorMatch: 92,
-      directSwapOnly: false,
-      image: "./assets/garment-dress.jpg",
-      condition: { pl: "Idealny, 100% tencel", en: "Perfect, 100% Tencel" },
-      title: { pl: "Satynowa sukienka midi, zgaszona szałwia", en: "Satin midi slip dress, muted sage" },
-      lookingFor: { pl: "Prosty trencz albo skórzana torba", en: "A simple trench coat or a leather tote" }
-    },
-    {
-      id: "swap-trousers",
-      linkedProductId: "trousers",
-      owner: "Maja W.",
-      handle: "@maja.minimal",
-      city: { pl: "Warszawa, odbiór osobisty", en: "Warsaw, local meetup" },
-      size: "M",
-      colorMatch: 95,
-      directSwapOnly: true,
-      image: "./assets/garment-trousers.jpg",
-      condition: { pl: "Bardzo dobry, 78% wełny", en: "Very good, 78% wool" },
-      title: { pl: "Grafitowe spodnie z zakładkami, Massimo Dutti", en: "Charcoal pleated trousers, Massimo Dutti" },
-      lookingFor: { pl: "Kaszmirowy sweter w chłodnym odcieniu", en: "A cashmere sweater in a cool shade" }
     }
   ],
 
@@ -456,7 +462,7 @@ window.WardrappData = {
       swapOffer: {
         incoming: true,
         status: "pending", // "pending" | "accepted" | "declined"
-        theirProductId: "knit",
+        theirProductId: "trousers",
         yourProductId: "trench"
       },
       messages: [
@@ -465,8 +471,8 @@ window.WardrappData = {
           sender: "other",
           time: "11:05",
           text: {
-            pl: "Cześć, widziałam w Twojej szafie piaskowy trencz COS. Chętnie wymienię się za mój kremowy golf z kaszmiru.",
-            en: "Hi, I saw your COS sand trench in your closet. Happy to swap for my ivory cashmere turtleneck."
+            pl: "Cześć, widziałam w Twojej szafie piaskowy trencz COS. Chętnie wymienię się za moje grafitowe spodnie z zakładkami.",
+            en: "Hi, I saw your COS sand trench in your closet. Happy to swap for my charcoal pleated trousers."
           }
         }
       ]
@@ -489,7 +495,7 @@ window.WardrappData = {
         {
           id: "zk1",
           sender: "other",
-          time: "Wczoraj",
+          time: { pl: "Wczoraj", en: "Yesterday" },
           text: {
             pl: "Hej, szałwiowa sukienka jest wciąż dostępna. Możemy wysłać paczkomatem jeszcze w tym tygodniu.",
             en: "Hey, the sage slip dress is still available. We can ship via parcel locker this week."
@@ -511,8 +517,8 @@ window.WardrappData = {
           sender: "other",
           time: "10:12",
           text: {
-            pl: "Cześć Natalio. Przejrzałam Twoją szafę i paletę. Jeśli szukasz jednego wyrazistego akcentu, zobacz śliwkową marynarkę Arket.",
-            en: "Hi Natalia. I checked your closet and palette. If you want one focal piece, look at the plum Arket blazer."
+            pl: "Cześć, przejrzałam Twoją szafę i paletę. Jeśli szukasz jednego wyrazistego akcentu, zobacz śliwkową marynarkę Arket.",
+            en: "Hi, I checked your closet and palette. If you want one focal piece, look at the plum Arket blazer."
           },
           productId: "blazer"
         },
@@ -558,37 +564,6 @@ window.WardrappData = {
     }
   ],
 
-  initialChat: [
-    {
-      id: "m1",
-      sender: "stylist",
-      time: "10:12",
-      text: {
-        pl: "Cześć Natalio. Przejrzałam Twoją szafę i paletę. Jeśli szukasz jednego wyrazistego akcentu, zobacz śliwkową marynarkę Arket.",
-        en: "Hi Natalia. I checked your closet and palette. If you want one focal piece, look at the plum Arket blazer."
-      },
-      productId: "blazer"
-    },
-    {
-      id: "m2",
-      sender: "user",
-      time: "10:14",
-      text: {
-        pl: "Dzięki. Czy będzie pasować do grafitowych spodni i kremowego golfa?",
-        en: "Thanks. Will it go with charcoal trousers and the ivory turtleneck?"
-      }
-    },
-    {
-      id: "m3",
-      sender: "stylist",
-      time: "10:15",
-      text: {
-        pl: "Tak, śliwka, grafit i krem dają spokojny zestaw bez ostrego kontrastu. Przymierz na zdjęciu.",
-        en: "Yes, plum, charcoal and ivory make a calm outfit with soft contrast. Try it on your photo."
-      }
-    }
-  ],
-
   communityPosts: [
     {
       id: "post1",
@@ -599,8 +574,8 @@ window.WardrappData = {
       friend: true,
       image: "./assets/editorial-hero.jpg",
       caption: {
-        pl: "Zestaw na cały tydzień: wełniana marynarka, t-shirt i jeansy. Przymierzyłam na zdjęciu przed wymianą.",
-        en: "Weekday uniform: wool blazer, white tee and jeans. Tried it on my photo before swapping."
+        pl: "Zestaw na cały tydzień: wełniana marynarka, t-shirt i jeansy. Sprawdziłam fason na swoim zdjęciu przed wymianą.",
+        en: "Weekday uniform: wool blazer, white tee and jeans. Checked the fit on my photo before swapping."
       },
       likes: 42,
       liked: false,
@@ -615,8 +590,8 @@ window.WardrappData = {
       friend: false,
       image: "./assets/garment-dress.jpg",
       caption: {
-        pl: "Odkąd dobieram kolory do palety i przymierzam na zdjęciu, prawie nie odsyłam paczek.",
-        en: "Since matching colors to my palette and trying on my photo, I rarely return parcels."
+        pl: "Zastanawiam się, czy zgaszona szałwia z drugiej ręki sprawdzi się na wesele pod koniec lata. Tencel ładnie pracuje w ruchu.",
+        en: "Wondering if this second-hand muted sage slip dress works for a late-summer wedding. Love how the Tencel moves."
       },
       likes: 67,
       liked: true,
