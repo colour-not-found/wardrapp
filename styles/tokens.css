@@ -94,7 +94,7 @@
 }
 
 :root {
-  --md-sys-typescale-font-display: 'Encode Sans Condensed', -apple-system, BlinkMacSystemFont, sans-serif;
+  --md-sys-typescale-font-display: 'Questrial', -apple-system, BlinkMacSystemFont, sans-serif;
   --md-sys-typescale-font-editorial: 'Instrument Serif', Georgia, serif;
   --md-sys-typescale-font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 

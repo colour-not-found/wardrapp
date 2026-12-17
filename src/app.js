@@ -388,7 +388,7 @@
           <div class="photo-upload-box">
             ${state.facePhotoSample ? `
               <img class="photo-upload-preview face-crop" src="./assets/portrait-natalia.jpg" alt="${t("palPhotoTitle")}" />
-              <div style="font-size:0.76rem;font-weight:600;margin-bottom:10px;color:var(--md-sys-color-primary)">
+              <div style="font-size:0.76rem;font-weight: 700;margin-bottom:10px;color:var(--md-sys-color-primary)">
                 ${t("palPhotoSampleActive")}
               </div>
             ` : `
@@ -400,7 +400,7 @@
                 </svg>
                 <span>${t("palPhotoPlaceholderTitle")}</span>
               </div>
-              <div style="font-size:0.74rem;font-weight:500;margin-bottom:10px;color:var(--md-sys-color-on-surface-variant)">
+              <div style="font-size:0.74rem;font-weight: 400;margin-bottom:10px;color:var(--md-sys-color-on-surface-variant)">
                 ${t("palPhotoPlaceholderSub")}
               </div>
             `}
@@ -496,7 +496,7 @@
 
         <div class="photo-upload-box">
           <img class="photo-upload-preview" src="./assets/tryon-base.jpg" alt="Base silhouette" />
-          <div style="font-size:0.76rem;font-weight:600;margin-bottom:10px;color:var(--md-sys-color-primary)">
+          <div style="font-size:0.76rem;font-weight: 700;margin-bottom:10px;color:var(--md-sys-color-primary)">
             ${t("photoUsingSample")}
           </div>
           <div class="cta-pair" style="margin:0">
@@ -524,7 +524,6 @@
       <div class="screen">
         <div class="top-bar">
           <div>
-            <div class="top-bar-sub">${t("notifSub")}</div>
             <div class="top-bar-title">${t("notifTitle")}</div>
           </div>
           <button class="m3-chip compact" data-back="discover">← ${t("back")}</button>
@@ -599,7 +598,6 @@
     const pal = getActivePalette();
     const unreadNotifs = state.notifications.filter(n => n.unread).length;
     const unreadMsgs = state.threads.filter(th => th.unread).length;
-    const subText = state.isGuest ? t("greetingSubGuest") : `${t("greetingSub")} ${loc(pal.name)}`;
     const safeName = esc(state.userName);
     const titleText = state.isGuest ? t("greetingTitleGuest") : `${t("greetingTitle")} ${safeName}`;
 
@@ -607,7 +605,6 @@
       <div class="screen">
         <div class="top-bar">
           <div>
-            <div class="top-bar-sub">${subText}</div>
             <div class="top-bar-title">${titleText}</div>
           </div>
           <div class="top-bar-actions">
@@ -733,7 +730,7 @@
           <div class="size-row">
             ${["XS", "S", "M", "L"].map(sz => `<button class="size-pill ${state.selectedSize === sz ? "active" : ""}" data-size="${sz}">${sz}</button>`).join("")}
           </div>
-          <p style="font-size:0.74rem;color:var(--md-sys-color-tertiary);font-weight:600">${t("fitHint")} ${p.category === "bottom" ? state.sizeBottom : state.sizeTop}</p>
+          <p style="font-size:0.74rem;color:var(--md-sys-color-tertiary);font-weight: 700">${t("fitHint")} ${p.category === "bottom" ? state.sizeBottom : state.sizeTop}</p>
         </div>
 
         <div class="detail-card">
@@ -741,7 +738,7 @@
           ${p.stores.map((s, idx) => `
             <div class="store-row">
               <div>
-                <div style="font-size:0.84rem;font-weight:600">${s.name} ${idx === 0 ? `<span class="deal-pill" style="margin-left:6px">${t("bestDeal")}</span>` : ""}</div>
+                <div style="font-size:0.84rem;font-weight: 700">${s.name} ${idx === 0 ? `<span class="deal-pill" style="margin-left:6px">${t("bestDeal")}</span>` : ""}</div>
                 <div style="font-size:0.72rem;color:var(--md-sys-color-on-surface-variant)">${loc(s.note)}</div>
               </div>
               <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
@@ -755,7 +752,7 @@
         <div class="detail-card">
           <strong class="detail-card-title" style="display:block;margin-bottom:6px">${t("detailsTitle")}</strong>
           <p class="detail-card-copy" style="margin-bottom:8px">${loc(p.desc)}</p>
-          <div style="font-size:0.74rem;font-weight:600;color:var(--md-sys-color-tertiary);margin-bottom:12px">${loc(p.fabric)}</div>
+          <div style="font-size:0.74rem;font-weight: 700;color:var(--md-sys-color-tertiary);margin-bottom:12px">${loc(p.fabric)}</div>
           <button class="m3-chip active" data-ask-stylist-product="${p.id}">${t("askStylistAbout")}</button>
         </div>
       </div>
@@ -773,7 +770,6 @@
       <div class="screen">
         <div class="top-bar">
           <div>
-            <div class="top-bar-sub">${t("aiSub")}</div>
             <div class="top-bar-title">${t("aiTitle")}</div>
           </div>
           <button class="m3-chip active compact" data-demo-upload="1">${t("aiUploadBtn")}</button>
@@ -848,7 +844,6 @@
       <div class="screen">
         <div class="top-bar">
           <div>
-            <div class="top-bar-sub">${owned.length} ${t("sectionCount")}</div>
             <div class="top-bar-title">${t("closetTitle")}</div>
           </div>
           <div class="top-bar-actions">
@@ -889,7 +884,7 @@
             </div>
           </div>
           <div class="detail-card" style="display:flex;justify-content:space-between;align-items:center">
-            <span style="font-size:0.8rem;font-weight:600">${t("builderScore")}</span>
+            <span style="font-size:0.8rem;font-weight: 700">${t("builderScore")}</span>
             <strong style="color:var(--md-sys-color-tertiary);font-size:0.95rem">${harmony}%</strong>
           </div>
           <div class="field-label">${t("builderTop")}</div>
@@ -934,7 +929,6 @@
       <div class="screen">
         <div class="top-bar">
           <div>
-            <div class="top-bar-sub">${t("colorSeasonTag")}</div>
             <div class="top-bar-title">${t("colorTitle")}</div>
           </div>
           <button class="m3-chip compact" data-back="discover">← ${t("back")}</button>
@@ -999,7 +993,6 @@
       <div class="screen">
         <div class="top-bar">
           <div>
-            <div class="top-bar-sub">Zalando · Answear · Vinted</div>
             <div class="top-bar-title">${t("dealsTitle")}</div>
           </div>
         </div>
@@ -1041,7 +1034,7 @@
                     <span class="price-now">${p.price} ${t("currency")}</span>
                     <span class="price-old">${p.oldPrice} ${t("currency")}</span>
                   </div>
-                  <div style="font-size:0.68rem;color:var(--md-sys-color-tertiary);font-weight:600;margin-top:2px">${t("dealLowest30")} · ${getProductMatch(p)}%</div>
+                  <div style="font-size:0.68rem;color:var(--md-sys-color-tertiary);font-weight: 700;margin-top:2px">${t("dealLowest30")} · ${getProductMatch(p)}%</div>
                 </div>
                 <div style="display:flex;gap:6px;margin-top:6px">
                   <button class="m3-chip compact ${watched ? "active" : ""}" data-watch="${p.id}">${watched ? t("dealSaved") : t("dealSave")}</button>
@@ -1071,7 +1064,6 @@
       <div class="screen">
         <div class="top-bar">
           <div>
-            <div class="top-bar-sub">${t("swapSub")}</div>
             <div class="top-bar-title">${t("swapTitle")}</div>
           </div>
           <button class="icon-btn" data-nav="messages" title="${t("msgTitle")}" aria-label="${t("msgTitle")}">${icon("chat")}</button>
@@ -1145,7 +1137,6 @@
       <div class="screen">
         <div class="top-bar">
           <div>
-            <div class="top-bar-sub">${t("msgSub")}</div>
             <div class="top-bar-title">${t("msgTitle")}</div>
           </div>
           <button class="m3-chip compact" data-back="discover">← ${t("back")}</button>
@@ -1196,7 +1187,7 @@
             <div class="msg-avatar" style="width:36px;height:36px;font-size:0.78rem">${th.initials}</div>
             <div>
               <div class="top-bar-title" style="font-size:1.12rem">${th.person}</div>
-              <div class="top-bar-sub" style="color:var(--md-sys-color-tertiary)">${loc(th.subtitle)}</div>
+              <div style="font-size:0.75rem;color:var(--md-sys-color-tertiary)">${loc(th.subtitle)}</div>
             </div>
           </div>
           <button class="m3-chip compact" data-back="messages">← ${t("back")}</button>
@@ -1280,7 +1271,6 @@
       <div class="screen">
         <div class="top-bar">
           <div>
-            <div class="top-bar-sub">Wardrapp</div>
             <div class="top-bar-title">${t("commTitle")}</div>
           </div>
           <div class="top-bar-actions">
@@ -1337,7 +1327,6 @@
       <div class="screen">
         <div class="top-bar">
           <div>
-            <div class="top-bar-sub">${t("accountLabel")}</div>
             <div class="top-bar-title">${t("profileTitle")}</div>
           </div>
           <button class="m3-chip compact" data-back="discover">← ${t("back")}</button>
@@ -1377,23 +1366,23 @@
           </div>
           <div class="pref-row" style="cursor:pointer" data-nav="messages">
             <span>${t("prefMessages")}</span>
-            <span style="color:var(--md-sys-color-primary);font-weight:600;font-size:0.8rem">${unreadMsgs} →</span>
+            <span style="color:var(--md-sys-color-primary);font-weight: 700;font-size:0.8rem">${unreadMsgs} →</span>
           </div>
           <div class="pref-row" style="cursor:pointer" data-nav="setup-palette">
             <span>${t("prefColorProfile")}</span>
-            <span style="color:var(--md-sys-color-primary);font-weight:600;font-size:0.8rem">${loc(pal.name)} →</span>
+            <span style="color:var(--md-sys-color-primary);font-weight: 700;font-size:0.8rem">${loc(pal.name)} →</span>
           </div>
           <div class="pref-row" style="cursor:pointer" data-nav="setup-prefs">
             <span>${t("prefStylePrefs")}</span>
-            <span style="color:var(--md-sys-color-primary);font-weight:600;font-size:0.8rem">${state.sizeTop} / ${state.sizeBottom} →</span>
+            <span style="color:var(--md-sys-color-primary);font-weight: 700;font-size:0.8rem">${state.sizeTop} / ${state.sizeBottom} →</span>
           </div>
           <div class="pref-row" style="cursor:pointer" data-nav="setup-photo">
             <span>${t("prefBasePhoto")}</span>
-            <span style="color:var(--md-sys-color-primary);font-weight:600;font-size:0.8rem">→</span>
+            <span style="color:var(--md-sys-color-primary);font-weight: 700;font-size:0.8rem">→</span>
           </div>
           <div class="pref-row" style="cursor:pointer" data-nav="notifications">
             <span>${t("prefNotifications")}</span>
-            <span style="color:var(--md-sys-color-primary);font-weight:600;font-size:0.8rem">${state.notifications.filter(n => n.unread).length} →</span>
+            <span style="color:var(--md-sys-color-primary);font-weight: 700;font-size:0.8rem">${state.notifications.filter(n => n.unread).length} →</span>
           </div>
           <div class="pref-row" style="cursor:pointer" data-nav="auth">
             <span>${t("prefAuth")}</span>
